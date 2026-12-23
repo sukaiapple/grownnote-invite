@@ -1,1 +1,16 @@
-﻿{"versionName":"0.4.0","versionCode":4,"apkUrl":"https://grownnote-01-d9gmebayp01344ac6-1527663165.tcloudbaseapp.com/app-latest.apk","updatedAt":"2026-12-23"}
+{
+    "versionName":  "0.5.0",
+    "versionCode":  5,
+    "latestVersionName":  "0.5.0",
+    "latestVersionCode":  5,
+    "minVersionCode":  1,
+    "forceUpdate":  false,
+    "apkUrl":  "https://grownnote-01-d9gmebayp01344ac6-1527663165.tcloudbaseapp.com/releases/grownnote-0.5.0-b5.apk",
+    "downloadUrl":  "https://grownnote-01-d9gmebayp01344ac6-1527663165.tcloudbaseapp.com/releases/grownnote-0.5.0-b5.apk",
+    "inviteBaseUrl":  "https://sukaiapple.github.io/grownnote-invite/invite.html",
+    "downloadPageUrl":  "https://sukaiapple.github.io/grownnote-invite/invite.html?mode=update",
+    "fileSizeBytes":  3676595,
+    "sha256":  "7c4ea11141d003143ea2593aa8d0a8fe94f72f8e3f34e8914c2db330df416650",
+    "changelog":  "1. 支持修改家庭成员与宝宝头像\n2. 绘本伴读支持上传绘本图片与共读瞬间\n3. 优化天气位置命名与时光轴横向滑动\n4. 新增 App 内下载更新、首页消息中心与 4×2 智能桌面小组件",
+    "updatedAt":  "2026-12-23"
+}
