@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>成长日记 · 家庭邀请</title>
+  <style>
+    :root {
+      /* 对齐 App「清澈手记风」UiTokens.kt */
+      --paper: #f4f5f7;
+      --card: #ffffff;
+      --ink: #1c1c1e;
+      --soft: #6e6e73;
+      --clay: #d95d39;
+      --clay-dark: #b54728;
+      --clay-tint: #fceee9;
+      --sage: #2e7d5b;
+      --sage-tint: #e9f4ef;
+      --rule: #e5e5ea;
+      --subtle: #f2f3f5;
+      --shadow: 0 12px 32px rgba(28, 28, 30, 0.06);
+      --serif: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 92% 4%, rgba(217, 93, 57, 0.12) 0%, rgba(217, 93, 57, 0) 36%),
+        radial-gradient(circle at 4% 96%, rgba(46, 125, 91, 0.08) 0%, rgba(46, 125, 91, 0) 34%),
+        var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* 微信内置浏览器引导遮罩 */
+    .wx-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 22, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 999;
+      padding: 18px 20px;
+    }
+
+    .wx-banner.show {
+      display: block;
+    }
+
+    .wx-top-arrow {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 10px;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .wx-box {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    .wx-box h2 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .wx-box p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: var(--soft);
+      line-height: 1.65;
+    }
+
+    .wx-close {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px;
+      cursor: pointer;
+    }
+
+    /* 顶部品牌条 */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 18px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e26d4a 0%, #c9502e 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(217, 93, 57, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--soft);
+      margin-top: 2px;
+    }
+
+    .privacy-badge {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--rule);
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 主卡片 */
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clay-tint);
+      color: var(--clay-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .hero-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--clay);
+    }
+
+    .version-tag {
+      font-size: 12px;
+      color: var(--soft);
+      background: var(--subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 25px;
+      line-height: 1.38;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--soft);
+      line-height: 1.65;
+    }
+
+    .role-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--subtle);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .role-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      flex-shrink: 0;
+    }
+
+    /* 专属 6 位短码展示框 */
+    .code-box {
+      margin-top: 16px;
+      padding: 16px 14px 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fdf3ef 0%, #fae7e0 100%);
+      border: 1px solid rgba(217, 93, 57, 0.14);
+      text-align: center;
+    }
+
+    .code-label {
+      font-size: 12.5px;
+      color: var(--soft);
+      margin-bottom: 6px;
+    }
+
+    .code-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--clay-dark);
+      font-variant-numeric: tabular-nums;
+      user-select: all;
+      margin-left: 0.24em;
+      line-height: 1.2;
+    }
+
+    .code-value.legacy {
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      margin-left: 0;
+      word-break: break-all;
+    }
+
+    /* 操作步骤区 */
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--clay-tint);
+      color: var(--clay-dark);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.sage {
+      background: var(--sage-tint);
+      color: var(--sage);
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e06844 0%, #cf522f 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(217, 93, 57, 0.24);
+    }
+
+    .btn-secondary {
+      background: var(--sage-tint);
+      color: var(--sage);
+    }
+
+    .btn-ghost {
+      background: var(--subtle);
+      color: var(--ink);
+      min-height: 46px;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .step-divider {
+      height: 1px;
+      background: var(--rule);
+      margin: 18px 0 16px;
+    }
+
+    .step-hint {
+      font-size: 12.5px;
+      color: var(--soft);
+      text-align: center;
+      margin: 8px 0 0;
+    }
+
+    .toast {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--sage-tint);
+      color: var(--sage);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* 折叠提示卡片 */
+    details {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 16px rgba(28, 28, 30, 0.04);
+    }
+
+    summary {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "⌄";
+      color: var(--soft);
+      font-size: 16px;
+    }
+
+    details[open] summary::after {
+      content: "⌃";
+    }
+
+    .tip-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--soft);
+      line-height: 1.65;
+    }
+
+    .tip-list li {
+      margin-bottom: 6px;
+    }
+
+    .foot {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--soft);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 微信内置浏览器引导遮罩 -->
+  <div id="wxBanner" class="wx-banner" role="dialog" aria-modal="true" aria-label="请在浏览器中打开">
+    <div class="wx-top-arrow" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17L17 7"></path>
+        <path d="M8 7h9v9"></path>
+      </svg>
+    </div>
+    <div class="wx-box">
+      <h2>请在浏览器中打开下载</h2>
+      <p>微信会拦截安装包直接下载。请点右上角 <strong>「⋯」</strong>，选择 <strong>「在浏览器打开」</strong>，即可顺利下载安装成长日记。</p>
+      <button id="wxCloseBtn" class="wx-close" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="brand">
+      <div class="brand-left">
+        <div class="brand-badge">记</div>
+        <div>
+          <div class="brand-title">成长日记</div>
+          <div class="brand-sub">留住孩子的每一天</div>
+        </div>
+      </div>
+      <div class="privacy-badge">私密家庭空间</div>
+    </header>
+
+    <section class="card">
+      <div class="hero-top">
+        <span id="heroTag" class="hero-tag">家庭空间邀请</span>
+        <span id="versionPill" class="version-tag hidden"></span>
+      </div>
+      <h1 id="headline">邀请你一起记录孩子成长</h1>
+      <p id="subtitle" class="lead">下载安装成长日记 App，打开后即可按家人预设的身份直接加入。</p>
+
+      <div id="roleStrip" class="role-strip hidden">
+        <span class="role-dot"></span>
+        <span id="roleText"></span>
+      </div>
+
+      <div id="codeBox" class="code-box hidden">
+        <div id="codeLabel" class="code-label">专属 6 位邀请码（24 小时单次有效）</div>
+        <div id="codeValue" class="code-value"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-item">
+        <span class="step-num">1</span>
+        <span class="step-title">下载并安装安卓安装包</span>
+      </div>
+      <a
+        id="downloadBtn"
+        class="btn btn-primary"
+        href="https://grownnote-01-d9gmebayp01344ac6-1527663165.tcloudbaseapp.com/app-latest.apk"
+        download="成长日记.apk"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        <span>立即下载成长日记</span>
+      </a>
+      <p id="downloadHint" class="step-hint">点击下载时会自动复制邀请码，装好直接用</p>
+
+      <div id="step2Wrap" class="hidden">
+        <div class="step-divider"></div>
+        <div class="step-item">
+          <span class="step-num sage">2</span>
+          <span class="step-title">装好后点这里直接加入家庭</span>
+        </div>
+        <a id="openAppBtn" class="btn btn-secondary" href="#">
+          <span>已安装，一键打开并加入</span>
+        </a>
+        <button id="copyCodeBtn" class="btn btn-ghost" type="button">复制邀请码</button>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <details open>
+      <summary>首次安装小提示</summary>
+      <ol class="tip-list">
+        <li>微信里扫码请先点右上角「⋯」，选择 <strong>「在浏览器打开」</strong> 再下载。</li>
+        <li>手机提示「允许安装来自此来源的应用」时，打开开关点 <strong>继续安装</strong> 即可。</li>
+        <li id="afterInstallTip">装好后回到本页点 <strong>「已安装，一键打开并加入」</strong>，自动填入邀请码，无需手动输入。</li>
+      </ol>
+    </details>
+
+    <footer id="footerText" class="foot">成长日记 · 仅供受邀家人下载使用</footer>
+  </main>
+
+  <script>
+    (function () {
+      const DEFAULT_APK_URL = 'https://grownnote-01-d9gmebayp01344ac6-1527663165.tcloudbaseapp.com/app-latest.apk';
+      const params = new URLSearchParams(window.location.search);
+      const rawCode = (params.get('code') || '').trim();
+      const shortMatch = rawCode.match(/^(?:GROW-)?([A-HJ-NP-Z2-9]{6})$/i);
+      const isShort = Boolean(shortMatch);
+      const normalizedCode = shortMatch
+        ? shortMatch[1].toUpperCase()
+        : (/^[A-Za-z0-9_-]{16,100}$/.test(rawCode) ? rawCode : '');
+
+      const familyName = (params.get('family') || '').trim().slice(0, 40);
+      const roleTitle = (params.get('role') || '').trim().slice(0, 24);
+      const fromName = (params.get('from') || '').trim().slice(0, 30);
+
+      const isWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
+      const wxBanner = document.getElementById('wxBanner');
+      const wxCloseBtn = document.getElementById('wxCloseBtn');
+      const heroTag = document.getElementById('heroTag');
+      const versionPill = document.getElementById('versionPill');
+      const headline = document.getElementById('headline');
+      const subtitle = document.getElementById('subtitle');
+      const roleStrip = document.getElementById('roleStrip');
+      const roleText = document.getElementById('roleText');
+      const codeBox = document.getElementById('codeBox');
+      const codeLabel = document.getElementById('codeLabel');
+      const codeValue = document.getElementById('codeValue');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const downloadHint = document.getElementById('downloadHint');
+      const step2Wrap = document.getElementById('step2Wrap');
+      const openAppBtn = document.getElementById('openAppBtn');
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const toast = document.getElementById('toast');
+      const afterInstallTip = document.getElementById('afterInstallTip');
+      const footerText = document.getElementById('footerText');
+
+      downloadBtn.href = DEFAULT_APK_URL;
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add('show');
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(function () {
+          toast.classList.remove('show');
+        }, 3200);
+      }
+
+      function copyText(value) {
+        if (!value) return Promise.resolve(false);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(value).then(
+            function () { return true; },
+            function () { return legacyCopy(value); }
+          );
+        }
+        return Promise.resolve(legacyCopy(value));
+      }
+
+      function legacyCopy(value) {
+        try {
+          const area = document.createElement('textarea');
+          area.value = value;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(area);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      if (normalizedCode) {
+        if (familyName && fromName) {
+          headline.textContent = fromName + '邀请你加入「' + familyName + '」';
+        } else if (familyName) {
+          headline.textContent = '邀请你加入「' + familyName + '」';
+        }
+        subtitle.textContent = '安装 App 并登录后会自动带入邀请码，点一下确认即可加入家庭。';
+        codeLabel.textContent = isShort ? '专属 6 位邀请码（24 小时单次有效）' : '专属邀请码（24 小时单次有效）';
+        codeValue.textContent = normalizedCode;
+        if (!isShort) codeValue.classList.add('legacy');
+        codeBox.classList.remove('hidden');
+
+        openAppBtn.href = 'grownnote://join?code=' + encodeURIComponent(normalizedCode);
+        step2Wrap.classList.remove('hidden');
+
+        if (roleTitle) {
+          roleText.textContent = '预设身份：' + roleTitle + '（加入后可在家庭设置中调整）';
+          roleStrip.classList.remove('hidden');
+        }
+      } else {
+        heroTag.textContent = '安装包下载';
+        headline.textContent = familyName ? '下载「' + familyName + '」成长日记' : '下载成长日记 App';
+        subtitle.textContent = '安装完成后打开 App，在登录页输入家人发给你的用户名和密码即可进入。';
+        downloadHint.textContent = '点击即可直接下载安卓最新版安装包';
+        afterInstallTip.textContent = '安装完成后直接打开「成长日记」，点「登录 / 注册」输入专属用户名和密码。';
+      }
+
+      // 动态同步同目录 version.json（跨域名托管时若失败则自动回退 DEFAULT_APK_URL）
+      fetch('./version.json', { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (cfg) {
+          if (!cfg) return;
+          if (typeof cfg.apkUrl === 'string' && cfg.apkUrl.trim()) {
+            const url = cfg.apkUrl.trim();
+            if (/^(https:\/\/|\.\/)/i.test(url)) {
+              downloadBtn.href = url.startsWith('./')
+                ? DEFAULT_APK_URL.replace(/\/[^/]+$/, url.slice(1))
+                : url;
+            }
+          }
+          if (typeof cfg.versionName === 'string' && cfg.versionName.trim()) {
+            versionPill.textContent = 'v' + cfg.versionName.trim();
+            versionPill.classList.remove('hidden');
+            footerText.textContent = '成长日记 v' + cfg.versionName.trim() + ' · 仅供受邀家人下载使用';
+          }
+        })
+        .catch(function () {});
+
+      if (isWeChat) {
+        wxBanner.classList.add('show');
+      }
+      wxCloseBtn.addEventListener('click', function () {
+        wxBanner.classList.remove('show');
+      });
+
+      downloadBtn.addEventListener('click', function (ev) {
+        if (isWeChat) {
+          ev.preventDefault();
+          wxBanner.classList.add('show');
+          return;
+        }
+        if (normalizedCode) {
+          copyText('GROW-' + normalizedCode).then(function (ok) {
+            if (ok) showToast('已复制邀请口令，开始下载安装包…');
+          });
+        } else {
+          showToast('开始下载成长日记安装包…');
+        }
+      });
+
+      copyCodeBtn.addEventListener('click', function () {
+        if (!normalizedCode) return;
+        copyText('GROW-' + normalizedCode).then(function (ok) {
+          showToast(ok ? '已复制邀请码：' + normalizedCode : '请长按上方邀请码手动复制');
+        });
+      });
+
+      openAppBtn.addEventListener('click', function (ev) {
+        if (isWeChat) {
+          ev.preventDefault();
+          wxBanner.classList.add('show');
+          return;
+        }
+        if (normalizedCode) {
+          copyText('GROW-' + normalizedCode);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
